@@ -7,7 +7,6 @@ export const VERHALEN = [
   "Zonneslag in Mexico",
   "Van de skilift gevallen",
   "Nooit in de kantine geraakt",
-  "Haar schoon\u00ADmoeder",
   "Kattenpis in de kerstboom",
   "De kat op de trap",
   "Jonger dan ze eruitziet",

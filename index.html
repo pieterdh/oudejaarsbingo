@@ -113,15 +113,15 @@
 </head>
 <body>
   <h1>Oudejaarsbingo</h1>
-  <p>Hoor je een verhaal van je kaart? Tik het aan. Uitlokken mag, zelf vertellen telt niet. Wie als eerste een volle kaart heeft, wint.</p>
+  <p>Vertelt oma een verhaal van je kaart? Tik het aan. Uitlokken mag, voorzeggen niet. Wie als eerste drie op een rij heeft, wint: horizontaal, verticaal of diagonaal.</p>
   <main id="kaart"></main>
   <p id="stand" role="status"></p>
   <noscript>Zet JavaScript aan om je kaart te zien.</noscript>
 
   <dialog aria-labelledby="bingo">
     <h2 id="bingo">Bingo!</h2>
-    <p>Volle kaart om <strong id="tijd"></strong>.<br>Roep het luid en laat de tafel je kaart controleren.</p>
-    <form method="dialog"><button>Toon mijn kaart</button></form>
+    <p><span id="wat"></span> om <strong id="tijd"></strong>.<br>Roep het luid en laat de tafel je kaart controleren.</p>
+    <form method="dialog"><button id="verder"></button></form>
   </dialog>
 
 <script type="module">
@@ -143,21 +143,30 @@
     knop.type = "button";
     knop.textContent = verhaal;
     knop.addEventListener("click", () => {
+      const vorige = kaart;
       kaart = wissel(kaart, verhaal, Date.now());
       toon();
+      if (kaart.volOm) vier("Volle kaart", kaart.volOm, "Toon mijn kaart");
+      else if (kaart.bingoOm && !vorige.bingoOm) vier("Drie op een rij", kaart.bingoOm, "Speel door voor de volle kaart");
     });
     return knop;
   });
   raster.append(...knoppen);
 
+  const tijd = (ms) => new Date(ms).toLocaleTimeString("nl-BE");
+
+  function vier(wat, om, verder) {
+    document.querySelector("#wat").textContent = wat;
+    document.querySelector("#tijd").textContent = tijd(om);
+    document.querySelector("#verder").textContent = verder;
+    dialoog.showModal();
+  }
+
   function toon() {
     bewaar();
     knoppen.forEach((knop, i) => knop.setAttribute("aria-pressed", kaart.gehoord.includes(kaart.verhalen[i])));
-    document.querySelector("#stand").textContent = `${kaart.gehoord.length} van ${GROOTTE} verhalen gehoord`;
-    if (kaart.bingoOm) {
-      document.querySelector("#tijd").textContent = new Date(kaart.bingoOm).toLocaleTimeString("nl-BE");
-      dialoog.showModal();
-    }
+    document.querySelector("#stand").textContent =
+      `${kaart.gehoord.length} van ${GROOTTE} verhalen gehoord` + (kaart.bingoOm ? `. Bingo om ${tijd(kaart.bingoOm)}!` : "");
   }
   toon();
 </script>

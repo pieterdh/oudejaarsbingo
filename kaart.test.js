@@ -14,14 +14,24 @@ test("a new card has 9 different stories from the list", () => {
   assert.ok(verhalen.every((v) => VERHALEN.includes(v)));
 });
 
-test("bingo only on a full card, and unticking withdraws it", () => {
-  let kaart = nieuweKaart(VERHALEN);
-  kaart.verhalen.forEach((v, i) => {
-    assert.equal(kaart.bingoOm, null);
-    kaart = wissel(kaart, v, i + 1);
-  });
-  assert.equal(kaart.bingoOm, GROOTTE);
-  assert.equal(wissel(kaart, kaart.verhalen[0], 99).bingoOm, null);
+const tik = (kaart, vakjes) => vakjes.reduce((k, i, n) => wissel(k, k.verhalen[i], n + 1), kaart);
+
+test("three in a row, column or diagonal is bingo, other threes are not", () => {
+  const kaart = nieuweKaart(VERHALEN);
+  for (const lijn of [[3, 4, 5], [1, 4, 7], [0, 4, 8], [2, 4, 6]]) {
+    assert.equal(tik(kaart, lijn.slice(0, 2)).bingoOm, null);
+    assert.equal(tik(kaart, lijn).bingoOm, 3);
+  }
+  assert.equal(tik(kaart, [0, 1, 5]).bingoOm, null);
+  assert.equal(tik(kaart, [0, 1, 2, 0]).bingoOm, null);
+});
+
+test("playing on keeps the bingo time and ends in a full card", () => {
+  const kaart = tik(nieuweKaart(VERHALEN), [0, 1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(kaart.volOm, null);
+  const vol = wissel(kaart, kaart.verhalen[8], 9);
+  assert.equal(vol.bingoOm, 3);
+  assert.equal(vol.volOm, 9);
 });
 
 test("a saved card survives a reload, but not a changed list or bad data", () => {

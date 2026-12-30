@@ -1,5 +1,11 @@
 export const GROOTTE = 9;
 
+const LIJNEN = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+];
+
 export function nieuweKaart(verhalen) {
   const rest = [...verhalen];
   const verhalenOpKaart = [];
@@ -7,7 +13,7 @@ export function nieuweKaart(verhalen) {
     const i = Math.floor(Math.random() * rest.length);
     verhalenOpKaart.push(...rest.splice(i, 1));
   }
-  return { verhalen: verhalenOpKaart, gehoord: [], bingoOm: null };
+  return { verhalen: verhalenOpKaart, gehoord: [], bingoOm: null, volOm: null };
 }
 
 // A saved card with a story that is no longer in the list is replaced by a new one.
@@ -31,5 +37,12 @@ export function wissel(kaart, verhaal, nu) {
   const gehoord = kaart.gehoord.includes(verhaal)
     ? kaart.gehoord.filter((v) => v !== verhaal)
     : [...kaart.gehoord, verhaal];
-  return { ...kaart, gehoord, bingoOm: gehoord.length === GROOTTE ? nu : null };
+  const lijn = LIJNEN.some((l) => l.every((i) => gehoord.includes(kaart.verhalen[i])));
+  return {
+    ...kaart,
+    gehoord,
+    // Playing on after bingo keeps the time of the first line.
+    bingoOm: lijn ? (kaart.bingoOm ?? nu) : null,
+    volOm: gehoord.length === GROOTTE ? nu : null,
+  };
 }
